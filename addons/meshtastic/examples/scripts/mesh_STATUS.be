@@ -15,5 +15,6 @@ def v(name, unit)
   return str(x) + unit
 end
 
-# Replace or add values: AutoPID names such as SOC work too.
+# Replace or add values: an AutoPID value is 'autopid.' and its name, such as
+# value('autopid.SOC').
 answer('Battery ' + v('battery.voltage', ' V') + ', time ' + v('time.iso', ''))
