@@ -1,0 +1,169 @@
+{
+  "id": "switchbot",
+  "version": "0.3.0",
+  "name": "SwitchBot thermometers",
+  "main": "main.be",
+  "resources": {
+    "psram_kb": 48,
+    "internal_kb": 0,
+    "cpu": "low"
+  },
+  "permissions": [
+    "ble.scan",
+    "publish"
+  ],
+  "values": [
+    {
+      "name": "scanning",
+      "unit": ""
+    },
+    {
+      "name": "devices",
+      "unit": ""
+    },
+    {
+      "name": "last",
+      "unit": ""
+    }
+  ],
+  "settings": [
+    {
+      "key": "send_temp",
+      "type": "bool",
+      "default": true,
+      "label": "Send temperature"
+    },
+    {
+      "key": "send_hum",
+      "type": "bool",
+      "default": true,
+      "label": "Send humidity"
+    },
+    {
+      "key": "send_batt",
+      "type": "bool",
+      "default": true,
+      "label": "Send battery"
+    },
+    {
+      "key": "dev1",
+      "type": "string",
+      "default": "SWITCHBOT_1",
+      "max_len": 44,
+      "label": "Thermometer 1"
+    },
+    {
+      "key": "dev2",
+      "type": "string",
+      "default": "",
+      "max_len": 44,
+      "label": "Thermometer 2"
+    },
+    {
+      "key": "dev3",
+      "type": "string",
+      "default": "",
+      "max_len": 44,
+      "label": "Thermometer 3"
+    },
+    {
+      "key": "dev4",
+      "type": "string",
+      "default": "",
+      "max_len": 44,
+      "label": "Thermometer 4"
+    },
+    {
+      "key": "dev5",
+      "type": "string",
+      "default": "",
+      "max_len": 44,
+      "label": "Thermometer 5"
+    },
+    {
+      "key": "dev6",
+      "type": "string",
+      "default": "",
+      "max_len": 44,
+      "label": "Thermometer 6"
+    },
+    {
+      "key": "dev7",
+      "type": "string",
+      "default": "",
+      "max_len": 44,
+      "label": "Thermometer 7"
+    },
+    {
+      "key": "dev8",
+      "type": "string",
+      "default": "",
+      "max_len": 44,
+      "label": "Thermometer 8"
+    },
+    {
+      "key": "dev9",
+      "type": "string",
+      "default": "",
+      "max_len": 44,
+      "label": "Thermometer 9"
+    },
+    {
+      "key": "dev10",
+      "type": "string",
+      "default": "",
+      "max_len": 44,
+      "label": "Thermometer 10"
+    },
+    {
+      "key": "dev11",
+      "type": "string",
+      "default": "",
+      "max_len": 44,
+      "label": "Thermometer 11"
+    },
+    {
+      "key": "dev12",
+      "type": "string",
+      "default": "",
+      "max_len": 44,
+      "label": "Thermometer 12"
+    },
+    {
+      "key": "dev13",
+      "type": "string",
+      "default": "",
+      "max_len": 44,
+      "label": "Thermometer 13"
+    },
+    {
+      "key": "dev14",
+      "type": "string",
+      "default": "",
+      "max_len": 44,
+      "label": "Thermometer 14"
+    },
+    {
+      "key": "dev15",
+      "type": "string",
+      "default": "",
+      "max_len": 44,
+      "label": "Thermometer 15"
+    },
+    {
+      "key": "dev16",
+      "type": "string",
+      "default": "",
+      "max_len": 44,
+      "label": "Thermometer 16"
+    },
+    {
+      "key": "max_rate",
+      "type": "int",
+      "default": 5,
+      "min": 1,
+      "max": 20,
+      "label": "Reports a second at most"
+    }
+  ]
+}

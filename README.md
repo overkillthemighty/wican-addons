@@ -20,6 +20,7 @@ by MeatPi.
 | Add-on | What it does |
 |---|---|
 | [meshtastic](addons/meshtastic/README.md) | commands to the car and car reports over a Meshtastic LoRa mesh, through a radio on the WiCAN's USB port |
+| [switchbot](addons/switchbot/README.md) | readings from SwitchBot Bluetooth thermometers (fridge, cabin, trailer) as values in Home Assistant |
 
 ## Installing an add-on
 

@@ -1,0 +1,83 @@
+{
+  "ui": 1,
+  "intro": "Reads SwitchBot thermometers nearby over Bluetooth and sends their readings to Home Assistant. Nothing is sent to the thermometers. Changes apply after a restart.",
+  "groups": [
+    {
+      "title": "Thermometers",
+      "fields": [
+        {
+          "kind": "rows",
+          "id": "devs",
+          "keys": [
+            "dev1",
+            "dev2",
+            "dev3",
+            "dev4",
+            "dev5",
+            "dev6",
+            "dev7",
+            "dev8",
+            "dev9",
+            "dev10",
+            "dev11",
+            "dev12",
+            "dev13",
+            "dev14",
+            "dev15",
+            "dev16"
+          ],
+          "label": "Thermometers",
+          "help": "Name: what the thermometer is called in Home Assistant, for example FREEZER. Letters, digits and _ only, up to 26. Its values appear as FREEZER_TEMP, FREEZER_HUM and FREEZER_BATT. Bluetooth address (optional): in the SwitchBot app, under the device's settings. With no address, the row takes the next SwitchBot thermometer heard. Up to 16 rows.",
+          "columns": [
+            {
+              "name": "name",
+              "label": "Name",
+              "placeholder": "FREEZER",
+              "pattern": "^[A-Za-z0-9_]{1,26}$",
+              "example": "FREEZER"
+            },
+            {
+              "name": "addr",
+              "label": "Bluetooth address",
+              "placeholder": "optional, any thermometer",
+              "optional": true,
+              "pattern": "^[0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5}$",
+              "example": "aa:bb:cc:dd:ee:ff"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What to send to Home Assistant",
+      "intro": "For every thermometer in the list. A value disappears from Home Assistant 15 minutes after the thermometer was last heard.",
+      "fields": [
+        {
+          "key": "send_temp",
+          "label": "Temperature (_TEMP)"
+        },
+        {
+          "key": "send_hum",
+          "label": "Humidity (_HUM)"
+        },
+        {
+          "key": "send_batt",
+          "label": "Battery (_BATT)",
+          "help": "Only thermometers that send their battery level have this value."
+        }
+      ]
+    },
+    {
+      "title": "Advanced",
+      "advanced": true,
+      "fields": [
+        {
+          "key": "max_rate",
+          "label": "Most readings handled per second",
+          "unit": "/s",
+          "help": "Limits how many Bluetooth readings the add-on handles each second. Lower it if the WiCAN gets slow while the add-on runs. Default 5."
+        }
+      ]
+    }
+  ]
+}
