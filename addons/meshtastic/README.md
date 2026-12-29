@@ -110,7 +110,7 @@ change.
 ## Install the add-on
 
 1. Download `meshtastic-<version>.wca` from this repository's
-   [Releases](../../releases) page.
+   [Releases](https://github.com/overkillthemighty/wican-addons/releases) page.
 2. On the WiCAN's web page, open **Add-ons**, press **Install add-on** and pick the file.
 3. Restart the WiCAN when it offers to.
 4. Open the add-on's **Settings**, fill them in (next section), save, and restart the

@@ -23,7 +23,7 @@ by MeatPi.
 
 ## Installing an add-on
 
-1. Download the add-on's `.wca` file from the [Releases](../../releases) page.
+1. Download the add-on's `.wca` file from the [Releases](https://github.com/overkillthemighty/wican-addons/releases) page.
 2. On the WiCAN's web page, open **Add-ons**, press **Install add-on** and pick the file.
    The WiCAN checks the whole package before it changes anything. An add-on that is
    already installed keeps its settings and the data it saved.
