@@ -1,0 +1,115 @@
+blueprint:
+  name: WiCAN command over Meshtastic
+  description: >-
+    Sends a command to the WiCAN's Meshtastic add-on as a direct message, with
+    the current time at the end, so a command under "Ask for a code first"
+    runs without a code. Waits for the WiCAN's answer and puts it in an
+    input_text. Make one script per WiCAN and call it with the field
+    `command`, for example `LOCK` or `ECHO hello`.
+    Home Assistant's own Meshtastic radio must be in the add-on's
+    "Allowed people", with its public key. Needs the Meshtastic integration.
+  domain: script
+  input:
+    wican_device:
+      name: WiCAN's Meshtastic radio
+      description: >-
+        The radio on the WiCAN's USB port, as a device of the Meshtastic
+        integration (the integration sends direct messages to devices only).
+      selector:
+        device:
+          integration: meshtastic
+    wican_node:
+      name: WiCAN's Meshtastic node
+      description: >-
+        The same radio's node id, as `!2c3d4e5f` or as a decimal number, to
+        recognise its answer. The WiCAN shows it on the Add-ons page, in the
+        Meshtastic add-on's `node` value.
+      selector:
+        text: {}
+    reply_entity:
+      name: Answer (optional)
+      description: An input_text that gets the WiCAN's answer.
+      default: []
+      selector:
+        entity:
+          domain: input_text
+          multiple: false
+    wait_s:
+      name: Wait for the answer (seconds)
+      description: How long to wait for the WiCAN's answer before giving up.
+      default: 60
+      selector:
+        number:
+          min: 5
+          max: 300
+          mode: box
+
+mode: queued
+max: 5
+
+fields:
+  command:
+    name: Command
+    description: The command word and its words, for example LOCK or ECHO hello.
+    required: true
+    selector:
+      text: {}
+  timed:
+    name: Send the time with it
+    description: >-
+      On (the default): the command carries the current time and runs at
+      once. Off: the word is sent as it is, as from a phone. A command under
+      "Ask for a code first" then answers with a code and does not run.
+    default: true
+    selector:
+      boolean: {}
+
+variables:
+  device_in: !input wican_device
+  node_in: !input wican_node
+  reply_entity: !input reply_entity
+  wait_in: !input wait_s
+  node_num: >-
+    {%- set n = node_in | string | trim -%}
+    {{ n[1:] | int(0, base=16) if n.startswith('!') else n | int(0) }}
+  message: >-
+    {{ (command | string | trim) ~ ((' ' ~ (now().timestamp() | int))
+       if timed | default(true) else '') }}
+
+sequence:
+  - action: meshtastic.send_direct_message
+    data:
+      to: "{{ device_in }}"
+      message: "{{ message }}"
+      ack: true
+  # other radios' messages can arrive meanwhile: wait until one comes from
+  # the WiCAN's radio, or the time is up
+  - variables:
+      deadline: "{{ now().timestamp() + (wait_in | int(60)) }}"
+      answer: ""
+  - repeat:
+      until:
+        - condition: template
+          value_template: "{{ answer != '' or now().timestamp() >= deadline | float }}"
+      sequence:
+        - wait_for_trigger:
+            - trigger: event
+              event_type: meshtastic_api_text_message
+          timeout:
+            seconds: "{{ [deadline | float - now().timestamp(), 1] | max }}"
+          continue_on_timeout: true
+        - variables:
+            answer: >-
+              {%- set d = wait.trigger.event.data.data
+                          if wait.trigger is not none else {} -%}
+              {{ d.get('message', '') if (d.get('from') | int(-1)) == node_num
+                 else '' }}
+  - if:
+      - condition: template
+        value_template: "{{ reply_entity | length > 0 }}"
+    then:
+      - action: input_text.set_value
+        target:
+          entity_id: "{{ reply_entity }}"
+        data:
+          value: "{{ (answer if answer != '' else 'no answer') [:250] }}"

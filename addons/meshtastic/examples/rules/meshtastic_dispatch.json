@@ -1,0 +1,7 @@
+{
+  "name": "meshtastic_dispatch",
+  "enabled": true,
+  "on": "meshtastic.cmd",
+  "do": "script.run",
+  "with": {"name": "mesh_${cmd}"}
+}

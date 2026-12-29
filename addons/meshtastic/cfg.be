@@ -1,0 +1,156 @@
+# meshtastic: the add-on's settings, read once at start and checked.
+#
+# Ported from mesh_link_settings.c (volt-build meatpi-components 948d020),
+# 2026-12-27. Differences from the C, because an add-on cannot refuse a save:
+# - the allow list is four text settings, allow1..allow4, each
+#   "name node key" (words separated by spaces; key may be left out only while
+#   require_pki is off; an empty one is not used);
+# - the C refuses the whole save when one thing is wrong. Here every problem is
+#   one sentence in `errors`, and what it names is left out (fail closed): a bad
+#   sender is not allowed, a bad report list or port means no reports. `state`
+#   is then "config_error", so the user sees it in ${meshtastic.state}.
+#
+# Uses ml_gate (parse_node, parse_key), ml_pki (key_refused) and ml_report
+# (ml_rep_parse, ml_report_port_refused): load those first.
+
+class ml_cfg
+    static ALLOW_KEYS = ["allow1", "allow2", "allow3", "allow4"]
+    static NAME_MAX = 15
+    static NODE_MAX = 10
+    static KEY_MAX = 64
+    static TEXT_MAX = 200                  # ML_TEXT_MAX: a report's payload cap
+
+    # the words of a text, split on spaces and tabs
+    static def words(s)
+        var out = []
+        var cur = ""
+        for i: 0 .. size(s) - 1
+            var c = s[i]
+            if c == " " || c == "\t"
+                if size(cur) > 0 out.push(cur) end
+                cur = ""
+            else
+                cur += c
+            end
+        end
+        if size(cur) > 0 out.push(cur) end
+        return out
+    end
+
+    # one allowN text -> [sender map or nil, error sentence or nil]
+    static def parse_sender(key, text, require_pki)
+        import string
+        var w = ml_cfg.words(text)
+        if size(w) == 0 return [nil, nil] end          # not used
+        if size(w) < 2 || size(w) > 3
+            return [nil, string.format("%s: write it as name, node id and key, separated by " +
+                                "spaces (for example: alice !1a2b3c9c <key>)", key)]
+        end
+        var name = w[0]
+        var node_s = w[1]
+        var key_s = size(w) == 3 ? w[2] : ""
+        if size(name) > ml_cfg.NAME_MAX
+            return [nil, string.format("%s: the name \"%s\" is longer than %d characters", key,
+                                name, ml_cfg.NAME_MAX)]
+        end
+        # meshtastic.send's `to` reads "last" and node ids before names
+        if name == "last" || ml_gate.parse_node(name) != nil
+            return [nil, string.format("%s: the name \"%s\" is reserved (\"last\" or a node id); " +
+                                "pick another", key, name)]
+        end
+        var node = size(node_s) <= ml_cfg.NODE_MAX ? ml_gate.parse_node(node_s) : nil
+        if node == nil
+            return [nil, string.format("%s: node \"%s\" is not a node id (!1a2b3c9c or 439041180)",
+                                key, node_s)]
+        end
+        var refused = ml_pki.key_refused(require_pki, name, key_s)
+        if refused != nil
+            return [nil, string.format("%s: %s", key, refused)]
+        end
+        var pub = nil
+        if size(key_s) > 0
+            pub = size(key_s) <= ml_cfg.KEY_MAX ? ml_gate.parse_key(key_s) : nil
+            if pub == nil
+                return [nil, string.format("%s: key not recognised; paste the Public Key from " +
+                                    "Meshtastic (Security > Public Key) or 64 hex", key)]
+            end
+        end
+        return [{"name": name, "node": node, "key": pub, "key_set": pub != nil}, nil]
+    end
+
+    static def int_of(s, k, def_v)
+        var v = s.find(k)
+        return type(v) == "int" ? v : def_v
+    end
+
+    static def str_of(s, k)
+        var v = s.find(k)
+        return type(v) == "string" ? v : ""
+    end
+
+    static def bool_of(s, k, def_v)
+        var v = s.find(k)
+        return type(v) == "bool" ? v : def_v
+    end
+
+    # settings() -> the configuration (ml_config_t's fields) plus `errors` and `state`
+    static def parse(s)
+        import string
+        var errors = []
+        var auth = {
+            "require_pki": ml_cfg.bool_of(s, "require_pki", true),
+            "window_s": ml_cfg.int_of(s, "window_s", 180),
+            "open_cmds": ml_cfg.str_of(s, "open_cmds"),
+            "commands": ml_cfg.str_of(s, "commands"),
+            "allow": [],
+        }
+        for k: ml_cfg.ALLOW_KEYS
+            var r = ml_cfg.parse_sender(k, ml_cfg.str_of(s, k), auth["require_pki"])
+            var snd = r[0]
+            if r[1] != nil errors.push(r[1]) end
+            if snd != nil
+                var twice = false
+                for o: auth["allow"]
+                    if o["node"] == snd["node"] twice = true end
+                end
+                if twice
+                    errors.push(string.format("%s: node %s is listed twice", k,
+                                       ml_cfg.words(s[k])[1]))
+                else
+                    auth["allow"].push(snd)
+                end
+            end
+        end
+
+        var c = {
+            "enabled": ml_cfg.bool_of(s, "enabled", false),
+            "reply_refusals": ml_cfg.bool_of(s, "reply_refusals", true),
+            "heartbeat_s": ml_cfg.int_of(s, "heartbeat_s", 300),
+            "report_to": ml_cfg.str_of(s, "report_to"),
+            "report_active": ml_cfg.str_of(s, "report_active"),
+            "hop_limit": ml_cfg.int_of(s, "hop_limit", 0),
+            "report_retries": ml_cfg.int_of(s, "report_retries", 3),
+            "report_ack_s": ml_cfg.int_of(s, "report_ack_s", 60),
+            "report_idle_s": ml_cfg.int_of(s, "report_idle_s", 0),
+            "report_port": ml_cfg.int_of(s, "report_port", 256),
+            "auth": auth,
+            "rep": nil,
+        }
+
+        var port = ml_report.ml_report_port_refused(c["report_port"])
+        var rep = ml_report.ml_rep_parse(ml_cfg.str_of(s, "report"), ml_cfg.TEXT_MAX)
+        if port["refused"]
+            errors.push(port["err"])
+        elif !rep["ok"]
+            errors.push(rep["err"])
+        else
+            c["rep"] = rep["d"]
+        end
+
+        c["errors"] = errors
+        c["state"] = size(errors) > 0 ? "config_error" : "ok"
+        return c
+    end
+end
+
+return ml_cfg

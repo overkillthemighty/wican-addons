@@ -1,0 +1,11 @@
+{
+  "timer": {"name": "mesh_report", "period_s": 120},
+  "rule": {
+    "name": "meshtastic_report",
+    "enabled": true,
+    "on": "timer.tick",
+    "match": {"timer": "mesh_report"},
+    "do": "meshtastic.report",
+    "with": {}
+  }
+}

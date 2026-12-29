@@ -1,0 +1,183 @@
+{
+  "ui": 1,
+  "intro": "Use a Meshtastic radio plugged into the WiCAN's USB port to send commands to the car and to send car reports. What a command does is set by your own scripts. Changes take effect after a restart.",
+  "groups": [
+    {
+      "title": "Radio",
+      "fields": [
+        {
+          "key": "enabled",
+          "label": "Use the Meshtastic radio",
+          "help": "Plug a Meshtastic radio into the WiCAN's USB port. The WiCAN does not change the radio's settings: keep setting them in the Meshtastic app. Off: the add-on does nothing and leaves the USB port alone."
+        }
+      ]
+    },
+    {
+      "title": "Who may send commands",
+      "intro": "Only these people's direct messages are answered. Messages from anyone else are ignored.",
+      "show_if": {
+        "key": "enabled",
+        "equals": true
+      },
+      "fields": [
+        {
+          "kind": "rows",
+          "id": "allow",
+          "keys": [
+            "allow1",
+            "allow2",
+            "allow3",
+            "allow4"
+          ],
+          "label": "Allowed people",
+          "help": "Up to 4 people. Name: what you call them in commands and reports (up to 15 letters, digits or _). Node: their node id from the Meshtastic app (like !a1b2c3d4). Public key: copy it from that node's details in the app. It proves a message came from them, and is needed while 'Only accept people whose public key is listed' is on.",
+          "columns": [
+            {
+              "name": "name",
+              "label": "Name",
+              "placeholder": "alice",
+              "pattern": "^[A-Za-z0-9_]{1,15}$",
+              "example": "alice"
+            },
+            {
+              "name": "node",
+              "label": "Node",
+              "placeholder": "!a1b2c3d4",
+              "pattern": "^(![0-9a-fA-F]{8}|[0-9]{1,10})$",
+              "example": "!a1b2c3d4"
+            },
+            {
+              "name": "key",
+              "label": "Public key",
+              "placeholder": "paste from the Meshtastic app",
+              "optional": true,
+              "convert": "pubkey"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Commands",
+      "intro": "A command is a script named mesh_ followed by the word, for example mesh_STATUS for STATUS.",
+      "show_if": {
+        "key": "enabled",
+        "equals": true
+      },
+      "fields": [
+        {
+          "key": "open_cmds",
+          "kind": "scripts",
+          "prefix": "mesh_",
+          "upper": true,
+          "label": "Answer at once",
+          "help": "Commands that only read, such as STATUS. Any allowed person gets an answer straight away."
+        },
+        {
+          "key": "commands",
+          "kind": "scripts",
+          "prefix": "mesh_",
+          "upper": true,
+          "label": "Ask for a code first",
+          "help": "Commands that do something to the car, such as LOCK or START. The WiCAN replies with a code, and the person sends the command back with that code. Leave this empty to ask for a code on every command not listed under 'Answer at once'. A code works once, for 2 minutes."
+        }
+      ]
+    },
+    {
+      "title": "Reports",
+      "intro": "A report is a short message with car values, sent to one person from the list above (for example your Home Assistant radio).",
+      "show_if": {
+        "key": "enabled",
+        "equals": true
+      },
+      "fields": [
+        {
+          "key": "report_to",
+          "kind": "choice",
+          "choices_from": "allow",
+          "empty_label": "Nobody (no reports)",
+          "label": "Send reports to",
+          "help": "Reports go to this one person only. Add them under 'Allowed people' first."
+        },
+        {
+          "key": "report_active",
+          "kind": "value",
+          "label": "Car value that shows the car is on",
+          "help": "Pick a car value that is above 0 while the car is on, such as a power mode. Leave it empty to treat the car as always on.",
+          "show_if": {
+            "key": "report_to",
+            "not": ""
+          }
+        },
+        {
+          "key": "report_idle_s",
+          "label": "While the car is off, at most one report every",
+          "unit": "s",
+          "help": "Limits how often reports are sent while the car is off, to save the battery. 0 means no limit. A report asked for by a command is always sent.",
+          "show_if": {
+            "key": "report_to",
+            "not": ""
+          }
+        }
+      ]
+    },
+    {
+      "title": "Advanced",
+      "advanced": true,
+      "show_if": {
+        "key": "enabled",
+        "equals": true
+      },
+      "fields": [
+        {
+          "key": "require_pki",
+          "label": "Only accept people whose public key is listed",
+          "help": "Leave this on. On: a person without a public key in the list is refused. Off: anyone sending from an allowed node id is trusted, even if the message is faked."
+        },
+        {
+          "key": "reply_refusals",
+          "label": "Say why a command was refused",
+          "help": "On: the sender gets a short reason, such as an unknown command or a wrong code. Off: a refused command gets no reply."
+        },
+        {
+          "key": "window_s",
+          "label": "Clock window for timed commands",
+          "unit": "s",
+          "help": "A command can end with the sender's current Unix time (seconds since 1970) instead of using a code, as Home Assistant does. It runs only if that time is within this many seconds of the WiCAN's clock, and only once. This window does not apply to codes. Default 180."
+        },
+        {
+          "key": "report",
+          "label": "Report values",
+          "help": "The car values each report carries, in order, separated by commas. Each is NAME/step, where step is the smallest change sent (for example SOC/0.1,FUEL/0.5). Add /4 when the value divided by its step can pass 32767 (for example ODOMETER/1/4). Change this only together with the receiving side."
+        },
+        {
+          "key": "report_retries",
+          "label": "Report retries",
+          "help": "How many times a report is sent again if the receiver does not confirm it. Default 3."
+        },
+        {
+          "key": "report_ack_s",
+          "label": "Wait for an answer to a report",
+          "unit": "s",
+          "help": "How long to wait for the receiver to confirm a report before sending it again. Default 60."
+        },
+        {
+          "key": "report_port",
+          "label": "Report port",
+          "help": "The Meshtastic port number report messages use. Leave it at 256 unless you changed it on the receiving side."
+        },
+        {
+          "key": "hop_limit",
+          "label": "Maximum hops",
+          "help": "How many radios a message may pass through on its way. 0 uses the radio's own setting. Default 0."
+        },
+        {
+          "key": "heartbeat_s",
+          "label": "Check the radio every",
+          "unit": "s",
+          "help": "How often the WiCAN checks that the radio still answers. Default 300."
+        }
+      ]
+    }
+  ]
+}
