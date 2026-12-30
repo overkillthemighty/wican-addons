@@ -19,6 +19,8 @@ class ml_cfg
     static NODE_MAX = 10
     static KEY_MAX = 64
     static TEXT_MAX = 200                  # ML_TEXT_MAX: a report's payload cap
+    # report_on_test: how report_active is compared with report_on_value
+    static ACTIVE_TESTS = ["above", "at_most", "equals", "not_equals"]
 
     # the words of a text, split on spaces and tabs
     static def words(s)
@@ -44,7 +46,7 @@ class ml_cfg
         if size(w) == 0 return [nil, nil] end          # not used
         if size(w) < 2 || size(w) > 3
             return [nil, string.format("%s: write it as name, node id and key, separated by " +
-                                "spaces (for example: alice !1a2b3c9c <key>)", key)]
+                                "spaces (for example: phone !1a2b3c9c <key>)", key)]
         end
         var name = w[0]
         var node_s = w[1]
@@ -128,6 +130,8 @@ class ml_cfg
             "heartbeat_s": ml_cfg.int_of(s, "heartbeat_s", 300),
             "report_to": ml_cfg.str_of(s, "report_to"),
             "report_active": ml_cfg.str_of(s, "report_active"),
+            "report_on_test": ml_cfg.str_of(s, "report_on_test"),
+            "report_on_value": 0.0,
             "hop_limit": ml_cfg.int_of(s, "hop_limit", 0),
             "report_retries": ml_cfg.int_of(s, "report_retries", 3),
             "report_ack_s": ml_cfg.int_of(s, "report_ack_s", 60),
@@ -136,6 +140,27 @@ class ml_cfg
             "auth": auth,
             "rep": nil,
         }
+
+        # the car-on test (0.1.4). Empty test: "above"; empty number: 0, so an
+        # older configuration keeps "above 0". A bad one fails closed: the car
+        # counts as off (reports paced by report_idle_s), never as always on.
+        if c["report_on_test"] == ""  c["report_on_test"] = "above"  end
+        if ml_cfg.ACTIVE_TESTS.find(c["report_on_test"]) == nil
+            errors.push(string.format("report_on_test: %s is not one of %s",
+                        c["report_on_test"], ml_cfg.ACTIVE_TESTS.concat(", ")))
+            c["report_on_test"] = "off"
+        end
+        var avs = ml_cfg.str_of(s, "report_on_value")
+        if avs != ""
+            var ab = bytes().fromstring(avs)
+            var ar = ml_report._strtod(ab, 0)
+            if ar == nil || ar[1] != size(ab)
+                errors.push(string.format("report_on_value: %s is not a number", avs))
+                c["report_on_test"] = "off"
+            else
+                c["report_on_value"] = ar[0]
+            end
+        end
 
         var port = ml_report.ml_report_port_refused(c["report_port"])
         var rep = ml_report.ml_rep_parse(ml_cfg.str_of(s, "report"), ml_cfg.TEXT_MAX)

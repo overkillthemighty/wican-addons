@@ -14,7 +14,7 @@
     },
     {
       "title": "Who may send commands",
-      "intro": "Only these people's direct messages are answered. Messages from anyone else are ignored.",
+      "intro": "Only direct messages from these nodes are answered. Messages from any other node are ignored.",
       "show_if": {
         "key": "enabled",
         "equals": true
@@ -29,15 +29,15 @@
             "allow3",
             "allow4"
           ],
-          "label": "Allowed people",
-          "help": "Up to 4 people. Name: what you call them in commands and reports (up to 15 letters, digits or _). Node: their node id from the Meshtastic app (like !a1b2c3d4). Public key: copy it from that node's details in the app. It proves a message came from them, and is needed while 'Only accept people whose public key is listed' is on.",
+          "label": "Allowed nodes",
+          "help": "Up to 4 Meshtastic nodes, such as your phone's radio or Home Assistant's radio. Name: what you call the node in commands and reports (up to 15 letters, digits or _). Node: its node id from the Meshtastic app (like !a1b2c3d4). Public key: copy it from that node's details in the app. It proves a message came from that node, and is needed while 'Only accept nodes whose public key is listed' is on.",
           "columns": [
             {
               "name": "name",
               "label": "Name",
-              "placeholder": "alice",
+              "placeholder": "phone",
               "pattern": "^[A-Za-z0-9_]{1,15}$",
-              "example": "alice"
+              "example": "phone"
             },
             {
               "name": "node",
@@ -71,7 +71,7 @@
           "prefix": "mesh_",
           "upper": true,
           "label": "Answer at once",
-          "help": "Commands that only read, such as STATUS. Any allowed person gets an answer straight away."
+          "help": "Commands that only read, such as STATUS. Any allowed node gets an answer straight away."
         },
         {
           "key": "commands",
@@ -79,13 +79,13 @@
           "prefix": "mesh_",
           "upper": true,
           "label": "Ask for a code first",
-          "help": "Commands that do something to the car, such as LOCK or START. The WiCAN replies with a code, and the person sends the command back with that code. Leave this empty to ask for a code on every command not listed under 'Answer at once'. A code works once, for 2 minutes."
+          "help": "Commands that do something to the car, such as LOCK or START. The WiCAN replies with a code, and the sender sends the command back with that code. Leave this empty to ask for a code on every command not listed under 'Answer at once'. A code works once, for 2 minutes."
         }
       ]
     },
     {
       "title": "Reports",
-      "intro": "A report is a short message with car values, sent to one person from the list above (for example your Home Assistant radio).",
+      "intro": "A report is a short message with car values, sent to one node from the list above (for example Home Assistant's radio).",
       "show_if": {
         "key": "enabled",
         "equals": true
@@ -97,15 +97,43 @@
           "choices_from": "allow",
           "empty_label": "Nobody (no reports)",
           "label": "Send reports to",
-          "help": "Reports go to this one person only. Add them under 'Allowed people' first."
+          "help": "Reports go to this one node only. Add it under 'Allowed nodes' first."
         },
         {
           "key": "report_active",
           "kind": "value",
-          "label": "Car value that shows the car is on",
-          "help": "Pick a car value that is above 0 while the car is on, such as a power mode. Leave it empty to treat the car as always on.",
+          "label": "Car value that shows whether the car is on",
+          "help": "Pick a car value that tells whether the car is on, such as a power mode or engine speed. Leave it empty to treat the car as always on. If no reading arrives for 5 minutes, the car counts as off.",
           "show_if": {
             "key": "report_to",
+            "not": ""
+          }
+        },
+        {
+          "key": "report_on_test",
+          "kind": "choice",
+          "label": "The car is on when that value",
+          "choices": [
+            { "value": "above", "label": "is above" },
+            { "value": "at_most", "label": "is at most" },
+            { "value": "equals", "label": "equals" },
+            { "value": "not_equals", "label": "does not equal" }
+          ],
+          "help": "How the value is compared with the number below. Use 'does not equal' when one number means the car is off, for example 3.",
+          "show_if": {
+            "key": "report_active",
+            "not": ""
+          }
+        },
+        {
+          "key": "report_on_value",
+          "kind": "pattern",
+          "regex": "^-?[0-9]+(\\.[0-9]+)?$",
+          "example": "2 or 0.5",
+          "label": "This number",
+          "help": "The number to compare with. Default 0, so with 'is above' the car is on while the value is above 0.",
+          "show_if": {
+            "key": "report_active",
             "not": ""
           }
         },
@@ -131,8 +159,8 @@
       "fields": [
         {
           "key": "require_pki",
-          "label": "Only accept people whose public key is listed",
-          "help": "Leave this on. On: a person without a public key in the list is refused. Off: anyone sending from an allowed node id is trusted, even if the message is faked."
+          "label": "Only accept nodes whose public key is listed",
+          "help": "Leave this on. On: a node without a public key in the list is refused. Off: any message from an allowed node id is trusted, even if it is faked."
         },
         {
           "key": "reply_refusals",

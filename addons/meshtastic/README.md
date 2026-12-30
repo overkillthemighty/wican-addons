@@ -4,8 +4,8 @@ This add-on lets a WiCAN PRO talk over a [Meshtastic](https://meshtastic.org/) L
 through a Meshtastic radio plugged into the WiCAN's USB port. With it you can:
 
 - **send commands to the car** as Meshtastic direct messages, from the Meshtastic app on
-  your phone or from Home Assistant. Only the people you list are answered, and each
-  message is checked against that person's encryption key. Commands that do something to
+  your phone or from Home Assistant. Only the nodes you list are answered, and each
+  message is checked against that node's encryption key. Commands that do something to
   the car need a one-time code first.
 - **get car values in Home Assistant when the car is away from Wi-Fi**: up to 40 values
   (charge, fuel, temperatures, tire pressures and so on) in one small message every few
@@ -104,7 +104,7 @@ A Meshtastic update that erases the radio, or a factory reset, gives it a **new 
 3. Let the radios exchange keys again. Radios that still hold the old key for this node may
    need the node removed from their node list first.
 
-The add-on's own list of allowed people holds the *other* radios' keys, so it needs no
+The add-on's own list of allowed nodes holds the *other* radios' keys, so it needs no
 change.
 
 ## Install the add-on
@@ -125,7 +125,7 @@ The add-on asks for two permissions:
 | Permission | Why |
 |---|---|
 | `serial` | to use the radio on the USB port |
-| `values.read` | to read the car values that reports carry, and the value in "Car value that shows the car is on" |
+| `values.read` | to read the car values that reports carry, and the value in "Car value that shows whether the car is on" |
 
 `values.read` lets an add-on read every value the WiCAN has, including the car's position
 if you poll one. This add-on reads only the values you name in its settings.
@@ -142,12 +142,13 @@ Open **Add-ons**, then the add-on's **Settings**.
 
 ### Who may send commands
 
-**Allowed people** holds up to 4 rows. Direct messages from anyone else are ignored and
-get no answer.
+**Allowed nodes** holds up to 4 rows, one for each Meshtastic node that may send
+commands, such as your phone's radio or Home Assistant's radio. Direct messages from any
+other node are ignored and get no answer.
 
 | Column | What to put |
 |---|---|
-| Name | what you call this person or radio: letters, digits and `_`, for example `alice` or `ha`. It is what scripts see as the sender, and what "Send reports to" offers. |
+| Name | what you call this node: letters, digits and `_`, for example `phone` or `ha`. It is what scripts see as the sender, and what "Send reports to" offers. |
 | Node | the radio's node id, for example `!a1b2c3d4`. The Meshtastic app shows it in the node's details. |
 | Public key | the radio's public key, as the Meshtastic app shows it (Security settings of that radio, or the node's details). Paste it as it is. |
 
@@ -166,22 +167,24 @@ for example `mesh_STATUS` for `STATUS`. Both lists offer the `mesh_` scripts you
 
 | Setting | What it means |
 |---|---|
-| Answer at once | Commands that only read, such as `STATUS`, `HELP` or `REPORT`. An allowed person gets an answer straight away, at most one every 10 seconds. Default `STATUS,HELP,REPORT`, the example scripts below. |
-| Ask for a code first | Commands that do something to the car, such as `LOCK` or `START`. The WiCAN answers with a code, and the person sends the code back (see [Using commands](#using-commands)). Leave it empty to ask for a code on every word that is not under "Answer at once". |
+| Answer at once | Commands that only read, such as `STATUS`, `HELP` or `REPORT`. An allowed node gets an answer straight away, at most one every 10 seconds. Default `STATUS,HELP,REPORT`, the example scripts below. |
+| Ask for a code first | Commands that do something to the car, such as `LOCK` or `START`. The WiCAN answers with a code, and the sender sends the code back (see [Using commands](#using-commands)). Leave it empty to ask for a code on every word that is not under "Answer at once". |
 
 ### Reports
 
 | Setting | What it means |
 |---|---|
-| Send reports to | the one entry from "Allowed people" that gets reports, usually your Home Assistant radio. "Nobody" sends no reports. |
-| Car value that shows the car is on | a value that is above 0 while the car is on, such as a power mode or engine speed. Empty: the car counts as always on. |
+| Send reports to | the one entry from "Allowed nodes" that gets reports, usually your Home Assistant radio. "Nobody" sends no reports. |
+| Car value that shows whether the car is on | a value that tells whether the car is on, such as a power mode or engine speed. Empty: the car counts as always on. If no reading arrives for 5 minutes, the car counts as off. |
+| The car is on when that value | `is above`, `is at most`, `equals` or `does not equal` the number below. Default `is above`. Shown once you pick a car value. |
+| This number | the number to compare with. Default `0`, so by default the car is on while the value is above 0. For a mode where 3 means off, pick `does not equal` and `3`. |
 | While the car is off, at most one report every | seconds between reports while the car is off, to save the 12 V battery. 0 means no limit. A report asked for by a command is always sent. |
 
 ### Advanced
 
 | Setting | Default | What it means |
 |---|---|---|
-| Only accept people whose public key is listed | on | Leave it on. Off: a message from an allowed node id is trusted even without a key, and anyone can fake that. |
+| Only accept nodes whose public key is listed | on | Leave it on. Off: a message from an allowed node id is trusted even without a key, and anyone can fake that. |
 | Say why a command was refused | on | the sender gets a short reason, such as `LOCK refused: no such command` |
 | Clock window for timed commands | 180 s | how far the time at the end of a timed command may be from the WiCAN's clock (see [Timed commands](#timed-commands)) |
 | Report values | empty | what reports carry (see [Reports](#reports)) |
@@ -244,7 +247,7 @@ What the script gets from the command, as globals:
 |---|---|---|
 | `evt_cmd` | the word, in capitals | `ECHO` |
 | `evt_args` | the words after it (up to 47 characters), or `''` | `hello` |
-| `evt_sender` | the name in "Allowed people" | `alice` |
+| `evt_sender` | the name in "Allowed nodes" | `phone` |
 | `evt_from` | the sender's node id | `!a1b2c3d4` |
 | `evt_t` | the time sent with a timed command, else 0 | `1798000000` |
 
@@ -254,7 +257,7 @@ Then add the word to "Answer at once" or "Ask for a code first", save, and resta
 
 ## Using commands
 
-Send a **direct message** to the car's radio, from a radio in "Allowed people".
+Send a **direct message** to the car's radio, from a radio in "Allowed nodes".
 
 **Commands under "Answer at once"**: send the word, for example `status`. Capitals do not
 matter.
@@ -301,7 +304,7 @@ With "Say why a command was refused" on, a refused command gets a short reason:
 | `LOCK refused: your clock is ahead, send just the word for a code` | the time in the command is ahead of the WiCAN's clock by more than the window |
 | `LOCK refused: ...` (other) | rare cases, such as a message that is not a command at all |
 
-These get no answer at all: messages from radios not in "Allowed people" or without the
+These get no answer at all: messages from radios not in "Allowed nodes" or without the
 right key, a timed command that is too old or was already used, and messages during a
 lockout.
 
@@ -358,7 +361,7 @@ WiCAN can reach Home Assistant directly
 "when": [{"value": "${wifi.connected}", "op": "==", "val": false}]
 ```
 
-**Pacing**: set "Car value that shows the car is on" to a value, and "While the car is
+**Pacing**: set "Car value that shows whether the car is on" to a value, and "While the car is
 off, at most one report every" to 900. The rule above then sends every 2 minutes while the
 car is on and every 15 minutes while it is off.
 
@@ -417,11 +420,46 @@ integration's webhook set, the integration's sensors update as if the car were o
      `127.0.0.1`) and, as ID, the end of the `url` in the WiCAN's HA webhooks settings;
    - **WiCAN's address** (optional): the address the WiCAN integration knows the WiCAN
      by;
-   - **Status text** (optional): an `input_text` that shows the last report, or why it was
-     refused.
+   - **Status text** (optional): an `input_text` with "Maximum length" 255 (Settings >
+     Devices & services > Helpers). It shows the last report, or why it was refused. See
+     [The status text](#the-status-text).
 
 Without the webhook you can still use the event in your own automations, for example a
 template sensor that takes `trigger.event.data['values']['SOC']`.
+
+#### The status text
+
+After each report, the status text reads, for example:
+
+```text
+#412 25/33 values, lost 2, forward ok. No reading: CHG_RATE, CHG_TIME. Too old: TPMS_FL.
+```
+
+- `#412`: the report's number. The add-on counts up from 0 each time it starts; a
+  restart is not counted as lost.
+- `25/33 values`: the report carried 25 of the 33 values in your **Report list**. The 25
+  include the "Too old" ones.
+- `lost 2`: reports that never arrived since the count started, found from gaps in the
+  numbers. Each try of a report gets a new number, so when the WiCAN sends a report
+  again after getting no answer, the lost first try counts. A refused report counts as
+  lost too. Clear the text to start the count again.
+- `forward ok`: the WiCAN integration accepted the webhook call. Otherwise it shows the
+  answer's code, or `off` without a webhook.
+- `No reading`: values the WiCAN had no reading for, so the report left them out. Often
+  the car does not report them right now, for example charging values while driving.
+- `Too old`: values older than "Oldest value to pass on". They are in the event but not
+  sent to the WiCAN integration.
+
+A refused report shows `report refused:` and the reason instead. The text is cut at 250
+characters, so a long list of names ends in `…`.
+
+Reports you send to another node yourself (the `meshtastic.report` action with `to`) use
+a number too, so they show up as lost here.
+
+The event `wican_mesh_telemetry` also carries:
+- `missing` and `too_old`: the full lists;
+- `total`: the number of values in the report list;
+- `lost`: reports lost just before this one (0 without a status text).
 
 ### Commands from Home Assistant
 
@@ -429,7 +467,7 @@ template sensor that takes `trigger.event.data['values']['SOC']`.
 blueprint. It sends a command as a timed command (no code needed), waits for the WiCAN's
 answer, and puts the answer in an `input_text`.
 
-1. Put Home Assistant's own Meshtastic radio in "Allowed people", with its public key, and
+1. Put Home Assistant's own Meshtastic radio in "Allowed nodes", with its public key, and
    let it exchange keys with the car's radio.
 2. Create a script from the blueprint:
    - **WiCAN's Meshtastic radio**: the car's radio, as a device of the Meshtastic
@@ -477,7 +515,7 @@ Security log**).
 - **`state` stays `handshake`:** the WiCAN sees the radio but gets no settings from it.
   Restart the radio by unplugging it.
 - **A command gets no answer:**
-  - `strangers` went up: the radio is not in "Allowed people", or its node id is wrong.
+  - `strangers` went up: the radio is not in "Allowed nodes", or its node id is wrong.
   - `unproven` went up: the public key in the list does not match, or the message was not
     encrypted to the car's radio (both radios on 2.8 or newer and knowing each other's
     keys).
@@ -497,7 +535,7 @@ Security log**).
 
 ## Security
 
-- Commands are accepted only from radios in "Allowed people", only as encrypted direct
+- Commands are accepted only from radios in "Allowed nodes", only as encrypted direct
   messages, and only when the sender's key matches the listed key.
 - Commands that change something need a one-time code or the current time, and work once.
 - Everything the add-on sends is encrypted to the receiver's key, or not sent at all.
@@ -523,7 +561,7 @@ The add-on's interface, for rules and scripts:
 
 | Action | Fields |
 |---|---|
-| `meshtastic.send` | `to`: a name from "Allowed people", a node id such as `!a1b2c3d4`, or `last` (the last sender); `text`; `ack` (true to ask the receiver to confirm) |
+| `meshtastic.send` | `to`: a name from "Allowed nodes", a node id such as `!a1b2c3d4`, or `last` (the last sender); `text`; `ack` (true to ask the receiver to confirm) |
 | `meshtastic.report` | `to` (optional, as above; default "Send reports to"); `now` (true: send at once, ignoring the pacing) |
 
 Actions do not wait: a send that fails counts in `send_errors` and is logged.

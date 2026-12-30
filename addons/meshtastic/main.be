@@ -1,5 +1,5 @@
 # meshtastic: the Meshtastic link. A Meshtastic radio on the WiCAN's USB port
-# carries commands from allowed people (each checked by the gate in gate.be)
+# carries commands from allowed nodes (each checked by the gate in gate.be)
 # and telemetry reports to them. Port of the firmware's mesh_link
 # (mesh_link.c, mesh_link_events.c, mesh_link_report_send.c,
 # mesh_link_node.c; volt-build meatpi-components 948d020), 2026-12-27.
@@ -391,7 +391,16 @@ class ml_session
         var name = self.c["report_active"]
         if name == "" return true end
         var g = self.get_value(name)
-        return g != nil && g[0] > 0 && g[1] <= ml_session.ACTIVE_FRESH_S
+        if g == nil || g[1] > ml_session.ACTIVE_FRESH_S  return false  end
+        var v = real(g[0])
+        var x = self.c["report_on_value"]
+        var t = self.c["report_on_test"]
+        var same = (v - x < 1e-6) && (x - v < 1e-6)
+        if t == "above"       return v > x        end
+        if t == "at_most"     return v <= x       end
+        if t == "equals"      return same         end
+        if t == "not_equals"  return !same        end
+        return false                               # "off": a bad setting
     end
 
     def send_report_frame(node)

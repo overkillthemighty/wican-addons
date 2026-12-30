@@ -5,7 +5,9 @@ blueprint:
     (port 256). Every report fires the event `wican_mesh_telemetry`
     with its values. With a webhook URL set, the values also go to the WiCAN
     integration's webhook, so the WiCAN's usual sensors update over LoRa too.
-    Sensors that are not in the report keep their last value.
+    Sensors that are not in the report keep their last value. An optional
+    status text shows which values a report left out and how many reports never
+    arrived.
     Needs the Meshtastic integration (event `meshtastic_api_packet`). For the
     webhook it also needs the `wican_mesh_forward` rest_command from the
     add-on's README. Make one automation per WiCAN.
@@ -77,7 +79,12 @@ blueprint:
         text: {}
     status_entity:
       name: Status text (optional)
-      description: An input_text that shows the last report, or why it was refused.
+      description: >-
+        An input_text with "Maximum length" set to 255 (the default of 100
+        cuts the text short). It shows the last report: its number, how many
+        values it carried, how many reports never arrived, and which values
+        had no reading or were too old. If a report is refused, it shows the
+        reason instead. Clear it to start the lost count again.
       default: []
       selector:
         entity:
@@ -142,7 +149,7 @@ actions:
         {%- set b = pkt.decoded.payload | base64_decode(None) -%}
         {%- set n = b | length -%}
         {%- set st_map = {'battery.voltage': 'batt_voltage'} -%}
-        {%- set d = namespace(at=11, pid={}, st={}, vals={}, ages={}) -%}
+        {%- set d = namespace(at=11, pid={}, st={}, vals={}, ages={}, old=[]) -%}
         {%- if ns.err == '' and (n < 11 or unpack(b, '<B', 0) != 87
                                  or unpack(b, '<B', 1) != 1) -%}
           {%- set ns.err = 'not a WiCAN report' -%}
@@ -167,6 +174,7 @@ actions:
               {%- set too_old = max_age_in | int(15) > 0 and a != 255
                                 and a > max_age_in | int(15) -%}
               {%- if too_old -%}
+                {%- set d.old = d.old + [fld[0]] -%}
               {%- elif fld[0] in st_map -%}
                 {%- set d.st = dict(d.st, **{st_map[fld[0]]: v}) -%}
               {%- elif '.' not in fld[0] -%}
@@ -176,18 +184,42 @@ actions:
             {%- endif -%}
           {%- endif -%}
         {%- endfor -%}
+        {%- set m = namespace(l=[]) -%}
+        {%- for f in ns.f if f[0] not in d.vals -%}
+          {%- set m.l = m.l + [f[0]] -%}
+        {%- endfor -%}
         {%- if ns.err != '' -%}
           {{ {'ok': false, 'error': ns.err} | to_json }}
         {%- else -%}
           {{ {'ok': true, 'seq': unpack(b, '<H', 4), 'epoch': unpack(b, '<I', 6),
               'clock_valid': (unpack(b, '<B', 10) % 2) == 1,
               'values': d.vals, 'ages_min': d.ages,
+              'total': ns.f | length, 'missing': m.l, 'too_old': d.old,
               'post': {'schema': 1, 'partial': true, 'autopid_data': d.pid,
                        'status': d.st}}
              | to_json }}
         {%- endif -%}
   - variables:
       r: "{{ r_json | string | from_json }}"
+      # the status text this automation wrote last: "#<seq> ..., lost <n>, ..."
+      prev: >-
+        {{ states(status_entity) if status_entity | length > 0 else '' }}
+      lost_before: >-
+        {%- set l = prev | regex_findall('lost (\\d+)') -%}
+        {{ l[0] | int(0) if l else 0 }}
+      # reports that never arrived since the last one: the add-on numbers
+      # every report it sends (0 to 65535, from 0 again when it starts)
+      # the number of the last report read, kept through a refused one
+      prev_seq: >-
+        {%- set p = prev | regex_findall('^#(\\d+) ') -%}
+        {{ p[0] if p else '' }}
+      gap: >-
+        {%- set p = [prev_seq] if prev_seq | string != '' else [] -%}
+        {%- if not (r.ok | default(false)) or not p -%}0
+        {%- else -%}
+          {%- set dd = (r.seq - p[0] | int) % 65536 -%}
+          {{ dd - 1 if 1 <= dd <= 1000 else 0 }}
+        {%- endif -%}
   - if:
       - condition: template
         value_template: "{{ not (r.ok | default(false)) }}"
@@ -200,7 +232,10 @@ actions:
             target:
               entity_id: "{{ status_entity }}"
             data:
-              value: "{{ ('report refused: ' ~ (r.error | default('?')))[:250] }}"
+              value: >-
+                {{ (('#' ~ prev_seq ~ ' ' if prev_seq | string != '' else '')
+                    ~ 'report refused: ' ~ (r.error | default('?'))
+                    ~ ', lost ' ~ lost_before)[:250] }}
       - stop: "report refused"
   - event: wican_mesh_telemetry
     event_data:
@@ -210,6 +245,10 @@ actions:
       clock_valid: "{{ r.clock_valid }}"
       values: "{{ r['values'] }}"
       ages_min: "{{ r.ages_min }}"
+      total: "{{ r.total }}"
+      missing: "{{ r.missing }}"
+      too_old: "{{ r.too_old }}"
+      lost: "{{ gap }}"
   - variables:
       fw: none
   - if:
@@ -232,7 +271,14 @@ actions:
           entity_id: "{{ status_entity }}"
         data:
           value: >-
-            {{ ({'pipe': 'lora', 'seq': r.seq, 'epoch': r.epoch,
-                 'values': r['values'] | length,
-                 'forward': (fw.status if fw is mapping else 'off')}
-                | to_json)[:250] }}
+            {%- set t = '#%d %d/%d values, lost %d, forward %s.' | format(r.seq,
+                r['values'] | length, r.total, lost_before | int + gap | int,
+                ('ok' if fw.status | int(0) // 100 == 2 else fw.status)
+                if fw is mapping else 'off') -%}
+            {%- if r.missing -%}
+              {%- set t = t ~ ' No reading: ' ~ r.missing | join(', ') ~ '.' -%}
+            {%- endif -%}
+            {%- if r.too_old -%}
+              {%- set t = t ~ ' Too old: ' ~ r.too_old | join(', ') ~ '.' -%}
+            {%- endif -%}
+            {{ t[:249] ~ '…' if t | length > 250 else t }}

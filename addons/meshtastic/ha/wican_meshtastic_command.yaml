@@ -7,7 +7,7 @@ blueprint:
     input_text. Make one script per WiCAN and call it with the field
     `command`, for example `LOCK` or `ECHO hello`.
     Home Assistant's own Meshtastic radio must be in the add-on's
-    "Allowed people", with its public key. Needs the Meshtastic integration.
+    "Allowed nodes", with its public key. Needs the Meshtastic integration.
   domain: script
   input:
     wican_device:

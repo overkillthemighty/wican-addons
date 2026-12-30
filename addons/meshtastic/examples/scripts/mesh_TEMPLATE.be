@@ -5,7 +5,7 @@
 # What the script gets from the command, as globals:
 #   evt_cmd     the word, in capitals          LIGHTS
 #   evt_args    the words after it, or ''      on
-#   evt_sender  the name in "Allowed people"   alice
+#   evt_sender  the name in "Allowed nodes"    phone
 #   evt_from    the sender's node id           !a1b2c3d4
 #   evt_t       the time sent with a timed command, else 0
 # If you run the script by hand from the Scripts page, these globals do not
