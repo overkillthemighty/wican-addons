@@ -1,0 +1,38 @@
+{
+  "id": "ecoflow",
+  "version": "0.1.0",
+  "name": "EcoFlow Delta 3 Plus",
+  "main": "main.be",
+  "firmware": ">=6.0.0-beta.1936",
+  "resources": {
+    "psram_kb": 384,
+    "sd_kb": 256,
+    "internal_kb": 0,
+    "cpu": "normal"
+  },
+  "permissions": [
+    "ble.connect",
+    "publish",
+    "sd"
+  ],
+  "ble": { "scan": false, "connect": "long" },
+  "actions": [
+    { "name": "ac_out", "label": "Turn the AC outputs on or off" },
+    { "name": "dc_out", "label": "Turn the 12 V output on or off" },
+    { "name": "usb_out", "label": "Turn the USB outputs on or off" },
+    { "name": "trace", "label": "Write trace.txt" }
+  ],
+  "values": [
+    { "name": "link", "unit": "" },
+    { "name": "stage", "unit": "" },
+    { "name": "last", "unit": "" }
+  ],
+  "settings": [
+    { "key": "addr", "type": "string", "default": "", "max_len": 17 },
+    { "key": "addr_random", "type": "bool", "default": false },
+    { "key": "serial", "type": "string", "default": "", "max_len": 20 },
+    { "key": "user_id", "type": "string", "default": "", "max_len": 40 },
+    { "key": "utc_offset_min", "type": "int", "default": 0, "min": -720, "max": 840 },
+    { "key": "commands", "type": "bool", "default": false }
+  ]
+}

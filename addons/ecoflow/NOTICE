@@ -1,0 +1,48 @@
+ecoflow (WiCAN add-on)
+
+Parts of this add-on are ported from ha-ef-ble, the unofficial EcoFlow Bluetooth
+integration for Home Assistant:
+
+    https://github.com/rabits/ha-ef-ble
+
+which is licensed under the Apache License, Version 2.0. Its LICENSE file carries
+this copyright line:
+
+    Copyright 2013-2017 Docker, Inc.
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+        https://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+What was ported (and changed: rewritten in Berry for the WiCAN add-on engine):
+
+- keydata.be: the key table of custom_components/ef_ble/eflib/keydata.py, the
+  same 65280 bytes, stored as 16 Berry strings with the positions of its zero
+  bytes listed apart.
+- proto.be: crc.py (CRC-8 and CRC-16), encpacket.py and frame_assembler.py (the
+  5A 5A frame and its reassembly; a candidate that is not a frame is skipped by
+  one byte here, not two), packet.py (the AA packet, V2/V3 and the 0x13 kind), and
+  the field numbers of DisplayPropertyUpload and ConfigWrite from
+  proto/pd335_sys.proto.
+- main.be: the login of connection.py (_ecdh_key_exchange, _get_key_info_req,
+  _gen_session_key, _get_auth_status, _auto_authentication, the AuthErrors codes
+  of exceptions.py, Type7Encryption of encryption.py) and the Delta 3 Plus fields
+  and switches of devices/delta3_plus.py, delta3.py, delta3_classic.py and
+  _delta3_base.py, the station report request and its reading
+  (delta3_plus.py _request_station_report, _update_from_station_report), and the
+  answer to the station's time request (commands.py TimeCommands, with the
+  SysUTCSync field of proto/utc_sys.proto).
+- test/: the three Delta 3 Max Plus reports and their expected values from
+  tests/eflib/test_delta3_max_plus.py, and vectors computed by running the
+  project's own Python code.
+
+The rest of the add-on is licensed under the GNU Affero General Public License v3,
+as the rest of this repository.

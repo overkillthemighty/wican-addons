@@ -1,0 +1,56 @@
+{
+  "ui": 1,
+  "intro": "Connects to an EcoFlow Delta 3 Plus power station over Bluetooth and sends its battery charge, power in and out and the state of its outputs to Home Assistant. Rule actions can switch its AC, 12 V and USB outputs once you allow commands. Changes apply after a restart.",
+  "groups": [
+    {
+      "title": "Power station",
+      "fields": [
+        {
+          "key": "addr",
+          "kind": "pattern",
+          "label": "Bluetooth address",
+          "placeholder": "aa:bb:cc:dd:ee:ff",
+          "regex": "^[0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5}$",
+          "example": "aa:bb:cc:dd:ee:ff",
+          "help": "The station's Bluetooth address, as a Bluetooth scanner app shows it. The station takes one Bluetooth connection at a time. Close the EcoFlow app on your phone first, or it holds the connection."
+        },
+        {
+          "key": "addr_random",
+          "label": "Random address",
+          "help": "Leave off unless the scanner app shows the address type as random."
+        },
+        {
+          "key": "serial",
+          "kind": "pattern",
+          "label": "Serial number",
+          "regex": "^[A-Za-z0-9]{8,20}$",
+          "example": "P351ZZ0000000000",
+          "help": "The station's serial number, on its label and in the EcoFlow app (a Delta 3 Plus starts with P351). It is part of the login."
+        },
+        {
+          "key": "user_id",
+          "kind": "pattern",
+          "label": "EcoFlow user id",
+          "regex": "^[0-9A-Za-z]{1,40}$",
+          "help": "The user id of the EcoFlow account the station is bound to (a long number). The station accepts the WiCAN only with it. It is never logged and never written to trace.txt. Anyone who can open this page can read it. Do not share it."
+        },
+        {
+          "key": "utc_offset_min",
+          "label": "Time zone (minutes from UTC)",
+          "unit": "min",
+          "help": "The time zone the add-on sends when the station asks for the time, in minutes: -300 is UTC-5, 60 is UTC+1, 330 is UTC+5:30. Default 0 (UTC). Change it yourself when daylight saving time starts or ends."
+        }
+      ]
+    },
+    {
+      "title": "Commands",
+      "fields": [
+        {
+          "key": "commands",
+          "label": "Allow commands",
+          "help": "Lets rule actions change the station: ecoflow.ac_out, ecoflow.dc_out and ecoflow.usb_out. While this is off, they are refused and the log says why. ecoflow.trace works either way."
+        }
+      ]
+    }
+  ]
+}
