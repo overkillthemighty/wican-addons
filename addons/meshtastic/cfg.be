@@ -39,6 +39,17 @@ class ml_cfg
         return out
     end
 
+    # the items of a comma list, trimmed and upper-cased (empty ones dropped)
+    static def csv_items(s)
+        import string
+        var out = []
+        for w: string.split(s, ",")
+            w = string.toupper(string.tr(w, " \t", ""))
+            if size(w) > 0 && out.find(w) == nil out.push(w) end
+        end
+        return out
+    end
+
     # one allowN text -> [sender map or nil, error sentence or nil]
     static def parse_sender(key, text, require_pki)
         import string
@@ -106,6 +117,20 @@ class ml_cfg
             "commands": ml_cfg.str_of(s, "commands"),
             "allow": [],
         }
+        # a command in both lists asks for a code (0.1.5): the safe side wins,
+        # and the overlap is an error the user sees
+        var code_cmds = ml_cfg.csv_items(auth["commands"])
+        var keep = []
+        for w: ml_cfg.csv_items(auth["open_cmds"])
+            if code_cmds.find(w) != nil
+                errors.push(string.format("open_cmds: %s is also under 'Ask for a code first', " +
+                            "so it asks for a code. Keep it in one list only.", w))
+            else
+                keep.push(w)
+            end
+        end
+        auth["open_cmds"] = keep.concat(",")
+
         for k: ml_cfg.ALLOW_KEYS
             var r = ml_cfg.parse_sender(k, ml_cfg.str_of(s, k), auth["require_pki"])
             var snd = r[0]

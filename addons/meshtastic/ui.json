@@ -68,6 +68,7 @@
         {
           "key": "open_cmds",
           "kind": "scripts",
+          "exclusive_with": ["commands"],
           "prefix": "mesh_",
           "upper": true,
           "label": "Answer at once",
@@ -76,10 +77,11 @@
         {
           "key": "commands",
           "kind": "scripts",
+          "exclusive_with": ["open_cmds"],
           "prefix": "mesh_",
           "upper": true,
           "label": "Ask for a code first",
-          "help": "Commands that do something to the car, such as LOCK or START. The WiCAN replies with a code, and the sender sends the command back with that code. Leave this empty to ask for a code on every command not listed under 'Answer at once'. A code works once, for 2 minutes."
+          "help": "Commands that do something to the car, such as LOCK or START. The WiCAN replies with a code, and the sender sends the command back with that code. Leave this empty to ask for a code on every command not listed under 'Answer at once'. A code works once, for 2 minutes. A command can be in only one of the two lists."
         }
       ]
     },

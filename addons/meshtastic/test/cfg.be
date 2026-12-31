@@ -137,3 +137,19 @@ if harness.has_oracle()
         end
     end
 end
+
+# --- 0.1.5: a command in both lists asks for a code, and is an error
+do
+    var c = C.parse(base({"allow1": "alice !1a2b3c9c " + HEX,
+                          "open_cmds": "status, lock ,PING", "commands": "LOCK,START"}))
+    harness.eq(c["state"], "config_error", "overlap: config_error")
+    harness.eq(size(c["errors"]), 1, "overlap: one error")
+    harness.eq(c["errors"][0], "open_cmds: LOCK is also under 'Ask for a code first', " +
+               "so it asks for a code. Keep it in one list only.", "overlap: the sentence")
+    harness.eq(c["auth"]["open_cmds"], "STATUS,PING", "overlap: LOCK left out of open_cmds")
+    harness.eq(c["auth"]["commands"], "LOCK,START", "overlap: commands unchanged")
+    var g = C.parse(base({"allow1": "alice !1a2b3c9c " + HEX,
+                          "open_cmds": "STATUS", "commands": "LOCK"}))
+    harness.eq(g["state"], "ok", "no overlap: ok")
+    harness.eq(g["auth"]["open_cmds"], "STATUS", "no overlap: kept")
+end

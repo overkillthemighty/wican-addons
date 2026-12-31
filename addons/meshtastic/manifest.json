@@ -1,6 +1,6 @@
 {
   "id": "meshtastic",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "name": "Meshtastic link",
   "main": "main.be",
   "resources": { "psram_kb": 320, "internal_kb": 0, "cpu": "normal" },

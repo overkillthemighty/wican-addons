@@ -168,7 +168,7 @@ for example `mesh_STATUS` for `STATUS`. Both lists offer the `mesh_` scripts you
 | Setting | What it means |
 |---|---|
 | Answer at once | Commands that only read, such as `STATUS`, `HELP` or `REPORT`. An allowed node gets an answer straight away, at most one every 10 seconds. Default `STATUS,HELP,REPORT`, the example scripts below. |
-| Ask for a code first | Commands that do something to the car, such as `LOCK` or `START`. The WiCAN answers with a code, and the sender sends the code back (see [Using commands](#using-commands)). Leave it empty to ask for a code on every word that is not under "Answer at once". |
+| Ask for a code first | Commands that do something to the car, such as `LOCK` or `START`. The WiCAN answers with a code, and the sender sends the code back (see [Using commands](#using-commands)). Leave it empty to ask for a code on every word that is not under "Answer at once". A command can be in only one of the two lists: one in both asks for a code, and the add-on shows an error until you remove it from one. |
 
 ### Reports
 
