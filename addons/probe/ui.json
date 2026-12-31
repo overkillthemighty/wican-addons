@@ -1,0 +1,25 @@
+{
+  "ui": 1,
+  "intro": "Writes what a USB or Bluetooth device offers into files in this add-on's SD card folder (addons/probe), for remote diagnostics. It reads nothing from the device and changes nothing. Changes apply after a restart.",
+  "groups": [
+    {
+      "title": "Bluetooth report",
+      "fields": [
+        {
+          "key": "ble_addr",
+          "kind": "pattern",
+          "label": "Bluetooth address",
+          "placeholder": "aa:bb:cc:dd:ee:ff",
+          "regex": "^$|^[0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5}$",
+          "example": "aa:bb:cc:dd:ee:ff",
+          "help": "The device to report on, as a Bluetooth scanner app shows it. Close its phone app first: most devices take one connection at a time. The report is written by the action probe.ble_report."
+        },
+        {
+          "key": "ble_random",
+          "label": "Random address",
+          "help": "Leave off unless the scanner app shows the address type as random."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "alpicool",
+  "version": "0.1.0",
+  "name": "Alpicool fridges",
+  "main": "main.be",
+  "firmware": ">=6.0.0-beta.1935",
+  "resources": {
+    "psram_kb": 112,
+    "sd_kb": 64,
+    "internal_kb": 0,
+    "cpu": "low"
+  },
+  "permissions": [
+    "ble.connect",
+    "publish",
+    "sd"
+  ],
+  "ble": { "scan": false, "connect": "long" },
+  "actions": [
+    { "name": "power", "label": "Switch the fridge on or off" },
+    { "name": "set_temp", "label": "Set a zone's temperature" },
+    { "name": "mode", "label": "Eco, lock, battery protection" },
+    { "name": "trace", "label": "Write trace.txt" }
+  ],
+  "values": [
+    { "name": "link", "unit": "" },
+    { "name": "last", "unit": "" }
+  ],
+  "settings": [
+    { "key": "addr", "type": "string", "default": "", "max_len": 17 },
+    { "key": "addr_random", "type": "bool", "default": false },
+    { "key": "poll_s", "type": "int", "default": 30, "min": 15, "max": 600 },
+    { "key": "bind", "type": "bool", "default": true },
+    { "key": "commands", "type": "bool", "default": false }
+  ]
+}

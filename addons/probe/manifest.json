@@ -1,0 +1,18 @@
+{
+  "id": "probe",
+  "version": "0.1.0",
+  "name": "Device probe",
+  "main": "main.be",
+  "firmware": ">=6.0.0-beta.1935",
+  "resources": { "psram_kb": 128, "internal_kb": 0, "cpu": "low", "sd_kb": 1024 },
+  "permissions": [ "usb.info", "ble.connect", "sd" ],
+  "ble": { "connect": "lease", "lease_s": 30, "every_s": 30 },
+  "actions": [
+    { "name": "usb_report", "label": "Write the USB report" },
+    { "name": "ble_report", "label": "Write the Bluetooth report" }
+  ],
+  "settings": [
+    { "key": "ble_addr", "type": "string", "default": "", "max_len": 17 },
+    { "key": "ble_random", "type": "bool", "default": false }
+  ]
+}
