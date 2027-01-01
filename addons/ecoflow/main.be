@@ -150,7 +150,8 @@ def write_trace(why)
         if e != nil part.push(e) n += size(e) end
     end
     if ok
-        log(string.format("%d frames written to trace.txt (%s)", size(ring), why))
+        log(string.format("%d %s written to trace.txt (%s)", size(ring),
+            size(ring) == 1 ? "frame" : "frames", why))
     else
         log(string.format("trace.txt not written: %s", str(sd.error())))
     end

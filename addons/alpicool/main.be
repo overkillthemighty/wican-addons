@@ -85,7 +85,8 @@ end
 def write_trace(why)
     var ok = sd.write("trace.txt", trace_text())
     if ok
-        log(string.format("alpicool: %d frames written to trace.txt (%s)", size(ring), why))
+        log(string.format("alpicool: %d %s written to trace.txt (%s)", size(ring),
+            size(ring) == 1 ? "frame" : "frames", why))
     else
         log(string.format("alpicool: trace.txt not written: %s", str(sd.error())))
     end
