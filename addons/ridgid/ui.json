@@ -1,0 +1,99 @@
+{
+  "ui": 1,
+  "intro": "Reads RIDGID 18V OCTANE batteries nearby over Bluetooth and sends their charge, voltage and temperature to Home Assistant. It only reads: nothing is changed on the batteries. Changes apply after a restart.",
+  "groups": [
+    {
+      "title": "Battery 1",
+      "intro": "You can add up to 4 batteries. Leave the name empty for a battery you don't use. Name: what the battery is called in Home Assistant, for example SHOP_9AH; its values appear as SHOP_9AH_SOC, SHOP_9AH_V and so on. The Bluetooth address is optional.",
+      "fields": [
+        {
+          "key": "name1",
+          "kind": "pattern",
+          "label": "Name",
+          "placeholder": "RIDGID_1",
+          "regex": "^$|^[A-Za-z0-9_]{1,26}$",
+          "example": "SHOP_9AH",
+          "help": "Letters, digits and _ only, up to 26 characters."
+        },
+        {
+          "key": "addr1",
+          "label": "Bluetooth address",
+          "help": "Press Find device, tap your battery in the list, then press Save and restart the add-on. Wake the battery first (press its gauge button for 3 to 5 seconds) and close the RIDGID app on your phone: a battery that is asleep or connected does not show up. With no address, the battery takes the next RIDGID battery heard."
+        }
+      ]
+    },
+    {
+      "title": "Battery 2",
+      "fields": [
+        {
+          "key": "name2",
+          "kind": "pattern",
+          "label": "Name",
+          "regex": "^$|^[A-Za-z0-9_]{1,26}$",
+          "example": "SHOP_9AH",
+          "help": "Letters, digits and _ only, up to 26 characters."
+        },
+        {
+          "key": "addr2",
+          "label": "Bluetooth address"
+        }
+      ]
+    },
+    {
+      "title": "Battery 3",
+      "fields": [
+        {
+          "key": "name3",
+          "kind": "pattern",
+          "label": "Name",
+          "regex": "^$|^[A-Za-z0-9_]{1,26}$",
+          "example": "SHOP_9AH",
+          "help": "Letters, digits and _ only, up to 26 characters."
+        },
+        {
+          "key": "addr3",
+          "label": "Bluetooth address"
+        }
+      ]
+    },
+    {
+      "title": "Battery 4",
+      "fields": [
+        {
+          "key": "name4",
+          "kind": "pattern",
+          "label": "Name",
+          "regex": "^$|^[A-Za-z0-9_]{1,26}$",
+          "example": "SHOP_9AH",
+          "help": "Letters, digits and _ only, up to 26 characters."
+        },
+        {
+          "key": "addr4",
+          "label": "Bluetooth address"
+        }
+      ]
+    },
+    {
+      "title": "Reading",
+      "fields": [
+        {
+          "key": "poll_s",
+          "label": "Read each battery every",
+          "unit": "s",
+          "help": "How often each awake battery is read. A battery turns its Bluetooth off when idle: press its gauge button for 3 to 5 seconds, or put it on a charger, to wake it. Default 300."
+        }
+      ]
+    },
+    {
+      "title": "What to send to Home Assistant",
+      "intro": "For every battery in the list. A value disappears from Home Assistant when the battery has not been read for three times the interval above (at least 15 minutes).",
+      "fields": [
+        { "key": "send_soc", "label": "Charge (_SOC)", "help": "Estimated from the voltage, in %. It reads low while the battery powers a tool." },
+        { "key": "send_v", "label": "Voltage (_V)" },
+        { "key": "send_temp", "label": "Temperature (_TEMP)" },
+        { "key": "send_amps", "label": "Current (_A)", "help": "Amps flowing now; positive while the battery powers a tool." },
+        { "key": "send_cycles", "label": "Charge cycles (_CYCLES)", "help": "Adds a third read to each poll." }
+      ]
+    }
+  ]
+}

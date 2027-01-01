@@ -1,0 +1,39 @@
+{
+  "id": "ridgid",
+  "version": "0.2.0",
+  "name": "RIDGID OCTANE batteries",
+  "main": "main.be",
+  "firmware": ">=6.0.0-beta.1939",
+  "resources": {
+    "psram_kb": 72,
+    "internal_kb": 0,
+    "cpu": "low"
+  },
+  "permissions": [
+    "ble.scan",
+    "ble.connect",
+    "publish"
+  ],
+  "ble": { "scan": true, "connect": "lease", "lease_s": 15, "every_s": 15 },
+  "values": [
+    { "name": "scanning", "unit": "" },
+    { "name": "awake", "unit": "" },
+    { "name": "last", "unit": "" }
+  ],
+  "settings": [
+    { "key": "name1", "type": "string", "default": "RIDGID_1", "max_len": 26 },
+    { "key": "addr1", "type": "ble_device", "default": "", "filter": { "name": "RIDGID" } },
+    { "key": "name2", "type": "string", "default": "", "max_len": 26 },
+    { "key": "addr2", "type": "ble_device", "default": "", "filter": { "name": "RIDGID" } },
+    { "key": "name3", "type": "string", "default": "", "max_len": 26 },
+    { "key": "addr3", "type": "ble_device", "default": "", "filter": { "name": "RIDGID" } },
+    { "key": "name4", "type": "string", "default": "", "max_len": 26 },
+    { "key": "addr4", "type": "ble_device", "default": "", "filter": { "name": "RIDGID" } },
+    { "key": "send_soc", "type": "bool", "default": true },
+    { "key": "send_v", "type": "bool", "default": true },
+    { "key": "send_temp", "type": "bool", "default": true },
+    { "key": "send_amps", "type": "bool", "default": false },
+    { "key": "send_cycles", "type": "bool", "default": false },
+    { "key": "poll_s", "type": "int", "default": 300, "min": 60, "max": 3600 }
+  ]
+}

@@ -19,7 +19,11 @@ by MeatPi.
 
 | Add-on | What it does |
 |---|---|
+| [alpicool](addons/alpicool/README.md) | temperatures and voltage from Alpicool 12 V fridges over Bluetooth, with optional on/off and temperature commands |
+| [ecoflow](addons/ecoflow/README.md) | battery, power in and out from an EcoFlow Delta 3 Plus over Bluetooth, with optional output switching |
 | [meshtastic](addons/meshtastic/README.md) | commands to the car and car reports over a Meshtastic LoRa mesh, through a radio on the WiCAN's USB port |
+| [probe](addons/probe/README.md) | writes what a USB or Bluetooth device reports to the SD card, so someone helping you remotely can see it; not for everyday use |
+| [ridgid](addons/ridgid/README.md) | charge, voltage and temperature of RIDGID 18V OCTANE batteries over Bluetooth, as values in Home Assistant |
 | [switchbot](addons/switchbot/README.md) | readings from SwitchBot Bluetooth thermometers (fridge, cabin, trailer) as values in Home Assistant |
 
 ## Installing an add-on
