@@ -7,17 +7,8 @@
       "fields": [
         {
           "key": "ble_addr",
-          "kind": "pattern",
           "label": "Bluetooth address",
-          "placeholder": "aa:bb:cc:dd:ee:ff",
-          "regex": "^$|^[0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5}$",
-          "example": "aa:bb:cc:dd:ee:ff",
-          "help": "The device to report on, as a Bluetooth scanner app shows it. Close its phone app first: most devices take one connection at a time. The report is written by the action probe.ble_report."
-        },
-        {
-          "key": "ble_random",
-          "label": "Random address",
-          "help": "Leave off unless the scanner app shows the address type as random."
+          "help": "Press Find device, then tap the device to report on. Switch the device on first and close its phone app: a device that is already connected does not show up. The report is written by the action probe.ble_report."
         }
       ]
     }

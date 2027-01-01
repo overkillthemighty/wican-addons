@@ -4,12 +4,14 @@
 #
 # usb.json: what is plugged into the USB port (written at start and by the
 # action usb_report). ble.json: the services and characteristics of the
-# Bluetooth device in the setting ble_addr ("aa:bb:cc:dd:ee:ff"; ble_random
-# for a random address), written by the action ble_report. It reads nothing
-# from the device and writes nothing to it: discovery only.
+# Bluetooth device in the setting ble_addr ("aa:bb:cc:dd:ee:ff", with
+# " random" at the end for a random address), written by the action
+# ble_report. It reads nothing from the device and writes nothing to it:
+# discovery only.
 import json
+import string
 
-def stamp() return {"uptime_ms": millis(), "probe": "0.1.0"} end
+def stamp() return {"uptime_ms": millis(), "probe": "0.2.0"} end
 
 def save(name, m)
     if !sd.write(name, json.dump(m))
@@ -37,15 +39,16 @@ end
 def ble_report()
     var cfg = settings()
     var addr = cfg["ble_addr"]
-    if addr == nil || size(addr) != 17
-        log("ble_report: set ble_addr to the device's address first")
+    if addr == nil || size(addr) < 17
+        log("ble_report: no device address. In the settings, press Find device, "
+            "tap the device and press Save, then restart the add-on")
         return
     end
     if busy log("ble_report: one is running already") return end
     var m = stamp()
-    m["address_type"] = cfg["ble_random"] ? "random" : "public"
+    m["address_type"] = string.find(string.tolower(addr), "random") > 0 ? "random" : "public"
     busy = true
-    var go = ble.connect(addr, {"addr_type": m["address_type"]}, def (ok, info)
+    var go = ble.connect(addr, {}, def (ok, info)   # addr may end in " random"
         if !ok
             m["error"] = "connect: " + str(info)
             ble_done(m)

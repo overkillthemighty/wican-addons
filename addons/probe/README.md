@@ -3,7 +3,7 @@
 Writes what a device offers into files on the SD card, so someone helping you remotely can see
 it. It reads nothing from the device and changes nothing: it only asks what is there.
 
-**Requirements:** WiCAN PRO firmware 6.0.0-beta.1935 or later, an SD card, and for the
+**Requirements:** WiCAN PRO firmware 6.0.0-beta.1939 or later, an SD card, and for the
 Bluetooth report, Bluetooth on.
 
 ## What it writes
@@ -23,8 +23,7 @@ so rename a file after downloading it if you want to keep it.
 
 | Setting | What it means |
 |---|---|
-| Bluetooth address | the device for `ble.json`, like `aa:bb:cc:dd:ee:ff`. |
-| Random address | on only if your scanner app shows a random address type. |
+| Bluetooth address | the device for `ble.json`. Press **Find device**, tap the device in the list, then **Save** and restart the add-on. You can also type the address, like `aa:bb:cc:dd:ee:ff`; if it ends in `random`, keep that word. |
 
 ## Running a report
 
