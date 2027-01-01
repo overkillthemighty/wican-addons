@@ -7,17 +7,8 @@
       "fields": [
         {
           "key": "addr",
-          "kind": "pattern",
           "label": "Bluetooth address",
-          "placeholder": "aa:bb:cc:dd:ee:ff",
-          "regex": "^[0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5}$",
-          "example": "aa:bb:cc:dd:ee:ff",
-          "help": "The fridge's Bluetooth address, as a Bluetooth scanner app shows it. Close the Alpicool app on your phone first: the fridge takes one connection at a time."
-        },
-        {
-          "key": "addr_random",
-          "label": "Random address",
-          "help": "Leave off unless the scanner app shows the address type as random."
+          "help": "Press Find device, then tap your fridge in the list. Switch the fridge on first and close the Alpicool app on your phone: a fridge that is already connected does not show up."
         },
         {
           "key": "poll_s",

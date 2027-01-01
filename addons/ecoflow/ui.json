@@ -7,17 +7,8 @@
       "fields": [
         {
           "key": "addr",
-          "kind": "pattern",
           "label": "Bluetooth address",
-          "placeholder": "aa:bb:cc:dd:ee:ff",
-          "regex": "^[0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5}$",
-          "example": "aa:bb:cc:dd:ee:ff",
-          "help": "The station's Bluetooth address, as a Bluetooth scanner app shows it. The station takes one Bluetooth connection at a time. Close the EcoFlow app on your phone first, or it holds the connection."
-        },
-        {
-          "key": "addr_random",
-          "label": "Random address",
-          "help": "Leave off unless the scanner app shows the address type as random."
+          "help": "Press Find device, then tap your station in the list. Switch the station on first and close the EcoFlow app on your phone: a station that is already connected does not show up."
         },
         {
           "key": "serial",

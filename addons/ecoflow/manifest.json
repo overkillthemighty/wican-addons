@@ -1,9 +1,9 @@
 {
   "id": "ecoflow",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "EcoFlow Delta 3 Plus",
   "main": "main.be",
-  "firmware": ">=6.0.0-beta.1936",
+  "firmware": ">=6.0.0-beta.1939",
   "resources": {
     "psram_kb": 384,
     "sd_kb": 256,
@@ -11,7 +11,7 @@
     "cpu": "normal"
   },
   "permissions": [
-    "ble.connect",
+    "ble.connect:picked",
     "publish",
     "sd"
   ],
@@ -28,8 +28,7 @@
     { "name": "last", "unit": "" }
   ],
   "settings": [
-    { "key": "addr", "type": "string", "default": "", "max_len": 17 },
-    { "key": "addr_random", "type": "bool", "default": false },
+    { "key": "addr", "type": "ble_device", "default": "" },
     { "key": "serial", "type": "string", "default": "", "max_len": 20 },
     { "key": "user_id", "type": "string", "default": "", "max_len": 40 },
     { "key": "utc_offset_min", "type": "int", "default": 0, "min": -720, "max": 840 },

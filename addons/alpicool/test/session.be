@@ -54,9 +54,14 @@ print(string.format("alpicool: after start used %d peak %d, main call %d us", st
 harness.reset_max()
 # ---- no address: it only says so
 harness.eq(harness.value("alpicool.link"), "no address", str(harness.logs()) + str(harness.warnings()) + str(harness.values()))
-harness.ok(logged("set the fridge's Bluetooth address"), str(harness.logs()))
+harness.ok(logged("no fridge picked. Use Find device in the settings"), str(harness.logs()))
 harness.advance(5000)
 harness.eq(harness.ble_links(), [])
+# an address with its type, as Find device writes it, is taken
+harness.clear()
+harness.restart({"addr": "AA:BB:CC:00:00:41 random"})
+harness.ok(harness.value("alpicool.link") != "no address", str(harness.logs()))
+harness.ok(!logged("no fridge picked"), str(harness.logs()))
 
 # ---- connect and bind; the status arrives as 20 + 4 bytes
 peer()

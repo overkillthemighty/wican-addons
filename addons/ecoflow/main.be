@@ -690,8 +690,7 @@ def connect()
     set_link("connecting")
     if stage == "failed" stage = "idle" end
     note("--", "connect")
-    var go = ble.connect(addr, {"addr_type": cfg["addr_random"] ? "random" : "public",
-                                "timeout_ms": 10000}, on_connect)
+    var go = ble.connect(addr, {"timeout_ms": 10000}, on_connect)   # addr may end in " random"
     if !go
         set_link("down")
         next_connect = millis() + backoff_ms
@@ -740,7 +739,7 @@ def read_trace()
 end
 
 def valid_addr(a)
-    if size(a) != 17 return false end
+    if size(a) < 17 return false end        # "aa:bb:cc:dd:ee:ff[ random]"
     for i: 0 .. 16
         var c = a[i]
         if i % 3 == 2
@@ -760,7 +759,8 @@ def start()
     on_action("usb_out", def (a) set_out("usb_out", 19, "usb", a) end)
     on_action("trace", act_trace)
     set_value("stage", "idle")
-    var missing = !valid_addr(addr) ? "the station's Bluetooth address (like aa:bb:cc:dd:ee:ff)"
+    var missing = !valid_addr(addr)
+                  ? "the station's Bluetooth address (press Find device in the settings)"
                 : size(cfg["serial"]) == 0 ? "the station's serial number (on its label)"
                 : size(cfg["user_id"]) == 0 ? "your EcoFlow user id" : nil
     if missing != nil

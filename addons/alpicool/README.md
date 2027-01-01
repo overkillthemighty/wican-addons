@@ -27,8 +27,7 @@ Memory profile), and an SD card for `trace.txt`.
 
 | Setting | What it means |
 |---|---|
-| Bluetooth address | the fridge's address, like `aa:bb:cc:dd:ee:ff`. Required. |
-| Random address | on only if your scanner app shows a random address type. Off by default. |
+| Bluetooth address | the fridge's address. Press **Find device**, tap the fridge in the list, then **Save** and restart the add-on. You can also type the address, for example `aa:bb:cc:dd:ee:ff`; if it ends in `random`, keep that word. Required. |
 | Read the fridge every | seconds between status reads, 15 to 600. Default 30. |
 | Bind on connect | send Bind after the first connection. On by default. |
 | Allow commands | let rule actions change the fridge. Off by default. |

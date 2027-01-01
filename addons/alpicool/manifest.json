@@ -1,9 +1,9 @@
 {
   "id": "alpicool",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "Alpicool fridges",
   "main": "main.be",
-  "firmware": ">=6.0.0-beta.1935",
+  "firmware": ">=6.0.0-beta.1939",
   "resources": {
     "psram_kb": 112,
     "sd_kb": 64,
@@ -11,7 +11,7 @@
     "cpu": "low"
   },
   "permissions": [
-    "ble.connect",
+    "ble.connect:picked",
     "publish",
     "sd"
   ],
@@ -27,8 +27,7 @@
     { "name": "last", "unit": "" }
   ],
   "settings": [
-    { "key": "addr", "type": "string", "default": "", "max_len": 17 },
-    { "key": "addr_random", "type": "bool", "default": false },
+    { "key": "addr", "type": "ble_device", "default": "" },
     { "key": "poll_s", "type": "int", "default": 30, "min": 15, "max": 600 },
     { "key": "bind", "type": "bool", "default": true },
     { "key": "commands", "type": "bool", "default": false }

@@ -43,8 +43,7 @@ station's serial number and the user id of the EcoFlow account the station is bo
 
 | Setting | What it means |
 |---|---|
-| Bluetooth address | the station's address, like `aa:bb:cc:dd:ee:ff`. Required. |
-| Random address | on only if your scanner app shows a random address type. Off by default. |
+| Bluetooth address | the station's address. Press **Find device**, tap the station in the list, then **Save** and restart the add-on. You can also type the address, for example `aa:bb:cc:dd:ee:ff`; if it ends in `random`, keep that word. Required. |
 | Serial number | the station's serial number, on its label and in the EcoFlow app. A Delta 3 Plus's starts with `P351`. Required: it is part of the login. |
 | EcoFlow user id | the user id of the EcoFlow account the station is bound to. Required. |
 | Time zone (minutes from UTC) | the zone sent with the time when the station asks for it: -300 is UTC-5, 330 is UTC+5:30. Default 0 (UTC). Change it by hand for daylight saving time. |

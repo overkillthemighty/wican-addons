@@ -144,10 +144,10 @@ print(string.format("ecoflow: after start used %d peak %d", st0["psram_used"], s
 
 # ---- nothing set up: it only says so
 harness.eq(harness.value("ecoflow.link"), "not set up")
-harness.ok(logged("setup missing: enter the station's Bluetooth address (like aa:bb:cc:dd:ee:ff), then restart the add-on"), str(harness.logs()))
+harness.ok(logged("setup missing: enter the station's Bluetooth address (press Find device in the settings), then restart the add-on"), str(harness.logs()))
 harness.advance(5000)
 harness.eq(harness.ble_links(), [])
-harness.restart({"addr": "AA:BB:CC:00:00:51", "serial": SN})
+harness.restart({"addr": "AA:BB:CC:00:00:51 random", "serial": SN})   # as Find device writes it
 harness.ok(logged("setup missing: enter your EcoFlow user id, then restart the add-on"), str(harness.logs()))
 
 # ---- a station that does not answer the first step

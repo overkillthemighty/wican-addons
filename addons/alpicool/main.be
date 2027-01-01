@@ -455,8 +455,7 @@ def connect()
     if !ble.state()["enabled"] return end
     set_link("connecting")
     note("--", "connect")
-    var go = ble.connect(addr, {"addr_type": cfg["addr_random"] ? "random" : "public",
-                                "timeout_ms": 10000}, on_connect)
+    var go = ble.connect(addr, {"timeout_ms": 10000}, on_connect)   # addr may end in " random"
     if !go
         set_link("down")
         next_connect = millis() + backoff_ms
@@ -528,18 +527,20 @@ def start()
     on_action("set_temp", act_set_temp)
     on_action("mode", act_mode)
     on_action("trace", act_trace)
-    var ok = size(addr) == 17
-    for i: 0 .. size(addr) - 1
-        var c = addr[i]
-        if i % 3 == 2
-            if c != ":" ok = false end
-        elif !((c >= "0" && c <= "9") || (c >= "a" && c <= "f"))
-            ok = false
+    var ok = size(addr) >= 17                  # "aa:bb:cc:dd:ee:ff[ random]"
+    if ok
+        for i: 0 .. 16
+            var c = addr[i]
+            if i % 3 == 2
+                if c != ":" ok = false end
+            elif !((c >= "0" && c <= "9") || (c >= "a" && c <= "f"))
+                ok = false
+            end
         end
     end
     if !ok
         set_value("link", "no address")
-        log("alpicool: set the fridge's Bluetooth address (setting addr, like aa:bb:cc:dd:ee:ff)")
+        log("alpicool: no fridge picked. Use Find device in the settings, then restart the add-on")
         return
     end
     set_link("down")
